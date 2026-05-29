@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wiper Blade Size Finder</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f6f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.10);
+      padding: 36px 40px 40px;
+      max-width: 560px;
+      width: 100%;
+    }
+
+    .logo-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .logo-bar .icon {
+      width: 44px;
+      height: 44px;
+      background: #1a56db;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-bar .icon svg { fill: #fff; }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .step {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 1rem;
+      color: #111827;
+      background: #fff;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath fill='%236b7280' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: #1a56db;
+      box-shadow: 0 0 0 3px rgba(26,86,219,0.12);
+    }
+
+    select:disabled {
+      background-color: #f9fafb;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .spinner-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      min-height: 20px;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #d1d5db;
+      border-top-color: #1a56db;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Results */
+    #results {
+      display: none;
+      margin-top: 28px;
+      border-top: 1.5px solid #e5e7eb;
+      padding-top: 24px;
+    }
+
+    .results-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #374151;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+
+    .car-label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 16px;
+    }
+
+    .blade-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .blade-card {
+      background: #f8faff;
+      border: 1.5px solid #dbeafe;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .blade-size {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a56db;
+      grid-column: 1 / -1;
+    }
+
+    .sku-box {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .sku-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #9ca3af;
+      margin-bottom: 3px;
+    }
+
+    .sku-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .sku-value.na {
+      color: #d1d5db;
+      font-weight: 400;
+      font-size: 0.8rem;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 24px;
+      color: #6b7280;
+      font-size: 0.95rem;
+    }
+
+    .error-msg {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #b91c1c;
+      font-size: 0.9rem;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .reset-btn {
+      margin-top: 24px;
+      width: 100%;
+      padding: 11px;
+      background: none;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .reset-btn:hover {
+      border-color: #9ca3af;
+      color: #374151;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 24px 20px 28px; }
+      .blade-card { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div class="logo-bar">
+    <div class="icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+        <path d="M3 12c0-.55.45-1 1-1h1.07C5.52 8.16 8.47 6 12 6s6.48 2.16 6.93 5H20c.55 0 1 .45 1 1s-.45 1-1 1h-1.07c-.45 2.84-3.4 5-6.93 5s-6.48-2.16-6.93-5H4c-.55 0-1-.45-1-1zm9-4c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Wiper Blade Finder</h1>
+      <div class="subtitle">Select your vehicle to find the right sizes</div>
+    </div>
+  </div>
+
+  <!-- Step 1: Brand -->
+  <div class="step">
+    <label for="brandSelect">1 — Vehicle Make</label>
+    <select id="brandSelect">
+      <option value="">Loading makes...</option>
+    </select>
+    <div class="spinner-row">
+      <div class="spinner" id="brandSpinner"></div>
+      <span id="brandStatus"></span>
+    </div>
+  </div>
+
+  <!-- Step 2: Model -->
+  <div class="step">
+    <label for="modelSelect">2 — Model</label>
+    <select id="modelSelect" disabled>
+      <option value="">Select a make first</option>
+    </select>
+    <div class="spinner-row">
+      <div class="spinner" id="modelSpinner"></div>
+      <span id="modelStatus"></span>
+    </div>
+  </div>
+
+  <!-- Step 3: Year -->
+  <div class="step">
+    <label for="yearSelect">3 — Year / Variant</label>
+    <select id="yearSelect" disabled>
+      <option value="">Select a model first</option>
+    </select>
+    <div class="spinner-row">
+      <div class="spinner" id="yearSpinner"></div>
+      <span id="yearStatus"></span>
+    </div>
+  </div>
+
+  <div class="error-msg" id="errorMsg">
+    Unable to connect to the lookup service. Please try again in a moment.
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+    <div class="results-title">Recommended Blade Sizes</div>
+    <div class="car-label" id="carLabel"></div>
+    <div class="blade-grid" id="bladeGrid"></div>
+    <button class="reset-btn" onclick="resetAll()">&#8635; Start a new search</button>
+  </div>
+
+</div>
+
+<script>
+  // ================================================================
+  //  CONFIGURATION — paste your Apps Script Web App URL here
+  // ================================================================
+  var API_URL = "https://script.google.com/macros/s/AKfycbxaXEfphHsgfPw-wxm-WkwbZOaylH3VorOj4DNoGuM1EDDiKQJI4XNnVokd1vwp_K3d/exec";
+  // ================================================================
+
+  var brandSelect = document.getElementById("brandSelect");
+  var modelSelect = document.getElementById("modelSelect");
+  var yearSelect  = document.getElementById("yearSelect");
+  var results     = document.getElementById("results");
+  var bladeGrid   = document.getElementById("bladeGrid");
+  var carLabel    = document.getElementById("carLabel");
+  var errorMsg    = document.getElementById("errorMsg");
+
+  function showSpinner(id, show) {
+    document.getElementById(id).style.display = show ? "block" : "none";
+  }
+
+  function setStatus(id, text) {
+    document.getElementById(id).textContent = text;
+  }
+
+  function callAPI(params, callback) {
+    errorMsg.style.display = "none";
+    var url = API_URL + "?" + Object.entries(params).map(function(kv) {
+      return encodeURIComponent(kv[0]) + "=" + encodeURIComponent(kv[1]);
+    }).join("&");
+
+    fetch(url)
+      .then(function(r) { return r.json(); })
+      .then(callback)
+      .catch(function() {
+        errorMsg.style.display = "block";
+      });
+  }
+
+  // ---- Load brands on page load ----
+  showSpinner("brandSpinner", true);
+  setStatus("brandStatus", "Loading...");
+
+  callAPI({ action: "getBrands" }, function(data) {
+    showSpinner("brandSpinner", false);
+    setStatus("brandStatus", "");
+    brandSelect.innerHTML = '<option value="">— Select make —</option>';
+    (data.brands || []).forEach(function(b) {
+      var opt = document.createElement("option");
+      opt.value = b;
+      opt.textContent = b;
+      brandSelect.appendChild(opt);
+    });
+  });
+
+  // ---- Brand selected → load models ----
+  brandSelect.addEventListener("change", function() {
+    var brand = brandSelect.value;
+    modelSelect.innerHTML = '<option value="">— Select model —</option>';
+    modelSelect.disabled = true;
+    yearSelect.innerHTML = '<option value="">Select a model first</option>';
+    yearSelect.disabled = true;
+    results.style.display = "none";
+
+    if (!brand) return;
+
+    showSpinner("modelSpinner", true);
+    setStatus("modelStatus", "Loading models...");
+    modelSelect.disabled = true;
+
+    callAPI({ action: "getModels", brand: brand }, function(data) {
+      showSpinner("modelSpinner", false);
+      setStatus("modelStatus", "");
+      (data.models || []).forEach(function(m) {
+        var opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = m;
+        modelSelect.appendChild(opt);
+      });
+      modelSelect.disabled = false;
+    });
+  });
+
+  // ---- Model selected → load years ----
+  modelSelect.addEventListener("change", function() {
+    var brand = brandSelect.value;
+    var model = modelSelect.value;
+    yearSelect.innerHTML = '<option value="">— Select year / variant —</option>';
+    yearSelect.disabled = true;
+    results.style.display = "none";
+
+    if (!model) return;
+
+    showSpinner("yearSpinner", true);
+    setStatus("yearStatus", "Loading variants...");
+
+    callAPI({ action: "getYears", brand: brand, model: model }, function(data) {
+      showSpinner("yearSpinner", false);
+      setStatus("yearStatus", "");
+      (data.years || []).forEach(function(y) {
+        var opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        yearSelect.appendChild(opt);
+      });
+      yearSelect.disabled = false;
+    });
+  });
+
+  // ---- Year selected → lookup blades ----
+  yearSelect.addEventListener("change", function() {
+    var brand = brandSelect.value;
+    var model = modelSelect.value;
+    var year  = yearSelect.value;
+    results.style.display = "none";
+
+    if (!year) return;
+
+    showSpinner("yearSpinner", true);
+    setStatus("yearStatus", "Looking up sizes...");
+
+    callAPI({ action: "lookup", brand: brand, model: model, year: year }, function(data) {
+      showSpinner("yearSpinner", false);
+      setStatus("yearStatus", "");
+      showResults(brand, model, year, data.blades || []);
+    });
+  });
+
+  function showResults(brand, model, year, blades) {
+    carLabel.textContent = brand + " " + model + " — " + year;
+    bladeGrid.innerHTML = "";
+
+    if (blades.length === 0) {
+      bladeGrid.innerHTML = '<div class="no-results">No blade data found for this vehicle.</div>';
+    } else {
+      blades.forEach(function(blade) {
+        var card = document.createElement("div");
+        card.className = "blade-card";
+
+        var straightVal = blade.straight || "";
+        var curvedVal   = blade.curved   || "";
+
+        card.innerHTML =
+          '<div class="blade-size">' + escHtml(blade.size) + '</div>' +
+          skuBox("Straight Blade", straightVal) +
+          skuBox("Curved Blade", curvedVal);
+
+        bladeGrid.appendChild(card);
+      });
+    }
+
+    results.style.display = "block";
+    results.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function skuBox(label, value) {
+    var isEmpty = !value || value === "nan";
+    return '<div class="sku-box">' +
+      '<div class="sku-label">' + label + '</div>' +
+      '<div class="sku-value' + (isEmpty ? ' na' : '') + '">' +
+        (isEmpty ? 'N/A' : escHtml(value)) +
+      '</div></div>';
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function resetAll() {
+    brandSelect.value = "";
+    modelSelect.innerHTML = '<option value="">Select a make first</option>';
+    modelSelect.disabled = true;
+    yearSelect.innerHTML  = '<option value="">Select a model first</option>';
+    yearSelect.disabled = true;
+    results.style.display = "none";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+</script>
+</body>
+</html>
